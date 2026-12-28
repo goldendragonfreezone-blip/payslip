@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>สลิปเงินเดือน</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10142b);--ink:light-dark(#171a35,#eef0fb);--mut:light-dark(#5b5f7d,#a9aeca);--line:light-dark(#dcdeea,#2d3357);--navy:#262a6b;--red:light-dark(#c4123f,#ff7d9a);--key:light-dark(#f1f2f8,#1d2344)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Thai","Noto Sans Thai",Loma,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}h1,h2,p{margin:0}
+.w{max-width:480px;margin:auto;padding-inline:20px}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+header{background:var(--navy);color:#fff}header .w{display:flex;align-items:center;gap:12px;padding-block:14px}
+header img{width:44px;height:44px;border-radius:8px;background:#fff}
+header b{display:block;font-size:15px;line-height:1.3}header span{font-size:13px;color:#cfd2f2}
+.pin{text-align:center;padding-block:28px}.pin h1{font-size:24px}
+.dots{min-height:16px;display:flex;justify-content:center;gap:14px;margin:24px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.dots i.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:auto}.pad button{height:62px;font-size:24px;font-weight:500;background:var(--key);border-radius:14px}.pad .t{font-size:15px;background:none}
+.list{padding-block:22px}.list h1{font-size:24px;margin-bottom:8px}
+.row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--mut);font-size:13px}.row .n{font-weight:600;font-size:18px}
+.net{background:var(--navy);color:#fff;padding-bottom:26px}.net button{padding:0;color:#cfd2f2}.net p{color:#cfd2f2}.net .big{font-size:46px;font-weight:700;line-height:1.15;color:#fff}
+.sum{display:flex;gap:28px;margin-top:14px;font-size:15px}.sum b{display:block;font-size:19px}
+.sec{padding-top:22px}.sec h2{font-size:18px;margin-bottom:4px}
+.li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.li small{color:var(--mut);margin-left:6px;font-size:13px}.li.tot{font-weight:700;border:0}.d .n{color:var(--red)}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:15px}.meta dt{color:var(--mut)}.meta dd{margin:0;text-align:right}
+.btn{width:100%;height:52px;border-radius:14px;background:var(--navy);color:#fff;font-weight:600;margin-top:24px}
+.sec.warn{color:var(--red);font-weight:500;text-align:center;padding-bottom:36px;font-size:15px}
+.full{padding:14px 16px 32px}.scroll{overflow-x:auto}
+.f{width:960px;margin:auto;background:#fff;color:#111;border:1px solid #111;padding:16px 18px;font-size:14px;line-height:1.35}
+.fh{display:flex;gap:14px;align-items:center}.fh img{width:70px}.fh div{flex:1}.fh strong{font-size:17px}.fh em{font-style:normal;font-weight:700;background:#e6e6e6;padding:12px 26px;font-size:17px}
+.fi{display:grid;grid-template-columns:1.3fr 1fr .9fr;gap:3px 16px;margin:12px 0}
+.fb{display:grid;grid-template-columns:1.1fr 1.05fr .85fr;border:1.5px solid #111}.fb>div+div{border-left:1.5px solid #111}.fb h3{margin:0;font-size:15px;text-align:center;border-bottom:1.5px solid #111;padding:3px}
+.fr{display:grid;grid-template-columns:1fr 62px 14px 74px;gap:4px;padding:2px 6px;white-space:nowrap}.fd .fr{grid-template-columns:1fr auto 14px 74px}.fr span:nth-child(n+2){text-align:right}.fd span:nth-child(n+3),.fs .r{color:#d0021b}
+.fs{display:flex;flex-direction:column}.fs p{display:flex;justify-content:space-between;padding:4px 8px}.fs .nt{border-block:1.5px solid #111;font-weight:700;font-size:17px;margin-top:10px}.fs .c{display:block;text-align:center;color:#d0021b;font-weight:700;font-size:17px;margin:auto;line-height:1.8}
+
+.wide{max-width:900px}input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--mut);border-radius:10px;padding:10px 12px;width:100%;min-height:48px}
+label{display:block;font-weight:500;margin-top:16px}label input,label select{margin-top:4px;font-weight:400}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}
+.err{color:var(--red);font-weight:500;margin-top:12px;min-height:24px;text-align:center}
+.box{background:var(--key);border-radius:14px;padding:14px 16px;margin-top:18px}.box ul{margin:6px 0 0;padding-left:20px}.box.bad{outline:2px solid var(--red)}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);overflow-x:auto}.tabs button{flex:none;padding:0 2px;font-weight:500;color:var(--mut);border-bottom:3px solid transparent}.tabs .on{color:var(--ink);border-color:var(--red)}
+.st{font-size:14px;color:var(--mut)}.st.WAIT,.st.REJECTED{color:var(--red);font-weight:600}
+.tw{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td button{color:var(--red);font-weight:600;min-height:32px;padding:0}
+.ghost{background:none;border:1.5px solid var(--mut);color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}button:disabled{opacity:.5;cursor:default}
+@media print{@page{size:A4 landscape;margin:10mm}header,.np{display:none!important}.full{padding:0}.f{width:100%;font-size:12px}*{print-color-adjust:exact}}
+</style></head><body>
+<header><div class="w" id="top"><div><b>สลิปเงินเดือน</b><span>E-Pay Slip</span></div></div></header>
+<main id="app"><p class="w" style="padding-block:40px;text-align:center">กำลังโหลด</p></main>
+<!--LIFF--><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><!--/LIFF-->
+<script>
+/* ===== แก้ 2 บรรทัดนี้เท่านั้น ===== */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzIi9JxO_NqhyN6_nYvGefir7xs_p9F8RVkeFSPI-BweCX9g9_1iyDe2EFzNopwsEkY/exec';
+var LIFF_ID = 'ใส่ LIFF ID';
+/* ================================ */
+</script>
+<script>{
+const app=document.getElementById('app'),$=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=v=>v?Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'-';
+const M='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ');
+const per=p=>M[p.slice(5)-1]+' '+p.slice(0,4),day=d=>d.split('-').reverse().join('/');
+const ST={WAIT:'รอตรวจ',APPROVED:'อนุมัติแล้ว',REJECTED:'ส่งกลับแก้ไข'};
+let me=null,session='',acts={};
+const logo=id=>window.DEMO?DEMO.logos[id]||'':'logos/'+encodeURIComponent(id)+'.png';
+const head=c=>{$('top').innerHTML=(c?`<img alt="" src="${esc(logo(c.id))}">`:'')+`<div><b>${esc(c?c.name:'สลิปเงินเดือน')}</b><span>${c?'สลิปเงินเดือน':'E-Pay Slip'}</span></div>`;const i=$('top').querySelector('img');if(i)i.onerror=()=>i.remove()};
+const view=(html,a={})=>{app.innerHTML=html;acts=a;scrollTo(0,0)};
+app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=acts[b.dataset.a];if(!f)return;b.disabled=true;try{await f(b.dataset.v,b)}catch(x){fail(x)}finally{b.disabled=false}});
+const fail=x=>{if(x.message==='PIN')return pinView('หมดเวลาใช้งาน กรุณาใส่ PIN อีกครั้ง');const m=x.message==='AUTH'?'การเข้าสู่ระบบ LINE หมดอายุ กรุณาปิดหน้านี้แล้วเปิดใหม่':x.message;let r=$('err');if(!r){r=document.createElement('p');r.id='err';r.className='err w';app.prepend(r);scrollTo(0,0)}r.textContent=m};
+async function api(action,data={}){
+ const body={action,data:{...data,session}};
+ if(window.DEMO)return DEMO.call(body);
+ if(action!=='print')body.idToken=liff.getIDToken();
+ let r;try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(body)})).json()}catch(e){throw Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่')}
+ if(!r.ok){if(r.error==='AUTH'&&!liff.isInClient()&&!sessionStorage.relog){sessionStorage.relog=1;liff.logout();liff.login({redirectUri:location.href});return new Promise(()=>{})}throw Error(r.error)}
+ try{sessionStorage.removeItem('relog')}catch(e){}
+ return r.data}
+
+/* ---------- ลงทะเบียน / PIN ---------- */
+const regView=()=>{head();view(`<div class="w list"><h1>ลงทะเบียนครั้งแรก</h1><p>ใช้รหัสที่ HR ให้เป็นรายคน (คนละรหัสกับระบบลา)</p>
+<label>รหัสพนักงาน<input id="r1" autocomplete="off"></label><label>รหัสลงทะเบียน 8 หลัก<input id="r2" inputmode="numeric" autocomplete="off"></label>
+<label>ตั้ง PIN 6 หลัก<input id="r3" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label>ใส่ PIN อีกครั้ง<input id="r4" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+<p class="err" id="err" role="alert"></p><button class="btn" data-a="go">ลงทะเบียน</button></div>`,{go:async()=>{if($('r3').value!==$('r4').value)throw Error('PIN สองช่องไม่ตรงกัน');await api('register',{empId:$('r1').value,code:$('r2').value,pin:$('r3').value});pinView('ลงทะเบียนแล้ว ใส่ PIN เพื่อเข้าใช้งาน')}})};
+const pinView=(msg='')=>{session='';let p='',busy=0;
+ view(`<div class="w pin"><h1>ใส่ PIN 6 หลัก</h1><div class="dots" id="dots" role="status"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<span></span><button data-k="0">0</button><button class="t" data-k="x">ลบ</button></div><p class="err" id="err" role="alert">${esc(msg)}</p><p class="st">ลืม PIN ให้ติดต่อ HR เพื่อขอรหัสลงทะเบียนใหม่</p></div>`);
+ const dots=()=>{$('dots').innerHTML=[0,1,2,3,4,5].map(k=>`<i class="${k<p.length?'on':''}"></i>`).join('');$('dots').setAttribute('aria-label',`ใส่แล้ว ${p.length} จาก 6 หลัก`)};dots();
+ app.querySelector('.pad').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;p=b.dataset.k==='x'?p.slice(0,-1):p+b.dataset.k;dots();if(p.length<6)return;busy=1;$('err').textContent='กำลังตรวจสอบ';
+  try{me=await api('pin',{pin:p});session=me.session;head(me.company);home()}catch(x){p='';dots();fail(x)}busy=0}};
+
+/* ---------- พนักงาน ---------- */
+const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||me.role==='MANAGER')t.push(['bat',me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะ']);if(me.role==='MANAGER')t.push(['sta','การลงทะเบียน']);
+ return t.length<2?'':`<div class="w wide tabs np">${t.map(x=>`<button data-a="tab" data-v="${x[0]}" class="${x[0]===on?'on':''}">${x[1]}</button>`).join('')}</div>`};
+const tab=v=>({home:mineView,imp:impView,bat:batView,sta:staView})[v]();
+const home=()=>tab(me.role==='PAYROLL'?'imp':me.role==='MANAGER'?'bat':'home').catch?.(fail);
+const mineView=async()=>{const l=await api('list');view(tabs('home')+`<div class="w list"><h1>${esc(me.name)}</h1><p>${l.length?'เลือกงวดที่ต้องการดู ย้อนหลังได้ 12 เดือน':'ยังไม่มีสลิปที่เผยแพร่'}</p>${l.map(s=>`<button class="row" data-a="open" data-v="${esc(s.period)}"><span>${per(s.period)}<small>จ่าย ${day(s.payDate)}</small></span><span class="n">${fmt(s.net)}</span></button>`).join('')}</div>`,{tab,open:async p=>slipView(await api('slip',{period:p}),mineView,true)})};
+const li=l=>l.filter(x=>x[1]).map(x=>`<div class="li"><span>${esc(x[0])}${x[2]?`<small>${x[2]} ${esc(x[3])}</small>`:''}</span><span class="n">${fmt(x[1])}</span></div>`).join('');
+const slipView=(s,back,own)=>view(`<div class="net"><div class="w"><button data-a="back">‹ กลับ</button><p>เงินได้สุทธิ ${per(s.period)}</p><p class="big n">${fmt(s.net)}</p><div class="sum"><span>รวมเงินได้<b class="n">${fmt(s.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(s.deduct)}</b></span></div></div></div>
+<div class="w"><section class="sec"><h2>รายได้</h2>${li(s.inc)}<div class="li tot"><span>รวมเงินได้</span><span class="n">${fmt(s.income)}</span></div></section>
+<section class="sec d"><h2>รายการหัก</h2>${li(s.ded)}<div class="li tot"><span>รวมเงินหัก</span><span class="n">${fmt(s.deduct)}</span></div></section>
+${s.note?`<section class="sec"><h2>หมายเหตุ</h2><p>${esc(s.note)}</p></section>`:''}
+<section class="sec"><h2>ข้อมูลการจ่าย</h2><dl class="meta"><dt>ชื่อ</dt><dd>${esc(s.name)}</dd><dt>รหัสพนักงาน</dt><dd>${esc(s.empId)}</dd><dt>ตำแหน่ง</dt><dd>${esc(s.position)}</dd><dt>วันที่จ่าย</dt><dd>${day(s.payDate)}</dd><dt>บัญชีธนาคาร</dt><dd class="n">${s.bank4?'xxxxxx'+esc(s.bank4):'-'}</dd></dl></section>
+<button class="btn ghost" data-a="full">ดูสลิปแบบเต็ม</button>${own?'<button class="btn" style="margin-top:12px" data-a="pdf">บันทึกเป็น PDF</button>':''}<p class="sec warn">เงินเดือนพนักงานเป็นข้อมูลลับ ห้ามเปิดเผยต่อบุคคลอื่น</p></div>`,
+ {back,full:()=>fullView(s,()=>slipView(s,back,own)),pdf:async()=>{if(window.DEMO)return fullView(s,()=>slipView(s,back,own),'ในระบบจริง หน้านี้จะเปิดในเบราว์เซอร์และมีปุ่มบันทึกเป็น PDF');const t=await api('ticket',{period:s.period});liff.openWindow({url:location.origin+location.pathname+'#p='+t.ticket,external:true})}});
+const fr=l=>l.map(x=>`<div class="fr"><span>${esc(x[0])}</span><span>${x.length>2?Number(x[2]).toFixed(1)+' ('+esc(x[3])+')':''}</span><span>฿</span><span class="n">${fmt(x[1])}</span></div>`).join('');
+const fullView=(s,back,note)=>{view(`<div class="full">${back?'<button class="np" data-a="back">‹ กลับ</button>':'<button class="btn np" style="max-width:320px;display:block;margin:0 auto 16px" data-a="print">พิมพ์ / บันทึกเป็น PDF</button>'}${note?`<p class="np st" style="margin-bottom:10px">${esc(note)}</p>`:''}<div class="scroll" tabindex="0" aria-label="สลิปแบบเต็ม"><div class="f"><div class="fh"><img alt="" src="${esc(logo(s.company.id))}"><div><strong>${esc(s.company.name)}</strong><br>${esc(s.company.address)}<br>${esc(s.company.tel)}</div><em>PAY SLIP</em></div>
+<div class="fi"><span>ชื่อสกุล/Emp. <b>${esc(s.name)}</b></span><span></span><span>วันที่จ่าย (DATE) ${day(s.payDate)}</span><span>รหัสพนักงาน/Staff No. <b>${esc(s.empId)}</b></span><span>ตำแหน่ง ${esc(s.position)}</span><span>ประจำงวด (PERIOD) ${s.period.slice(5)} / ${s.period.slice(0,4)}</span></div>
+<div class="fb"><div><h3>รายได้ (Income)</h3>${fr(s.inc)}</div><div class="fd"><h3>รายการหัก (Deduction)</h3>${fr(s.ded)}${s.note?`<p style="color:#d0021b;padding:2px 6px">${esc(s.note)}</p>`:''}</div><div class="fs"><h3>บัญชีธนาคาร ${s.bank4?'xxxxxx'+esc(s.bank4):'-'}</h3><p style="margin-top:20px"><span>รวมเงินได้</span><span class="n">${fmt(s.income)}</span></p><p class="r"><span>รวมเงินหัก</span><span class="n">${fmt(s.deduct)}</span></p><p class="nt"><span>เงินได้สุทธิ<br>(Net Income)</span><span class="n">${fmt(s.net)}</span></p><p class="c">เงินเดือนพนักงาน<br>เป็นข้อมูลลับ ห้าม!!<br>เปิดเผยต่อบุคคลอื่น</p><p class="r" style="font-size:12px">(หมายเหตุ: ขาด สาย หักจากค่าครองชีพ)</p></div></div></div></div></div>`,{back,print:()=>print()});const i=app.querySelector('.fh img');i.onerror=()=>i.remove()};
+
+/* ---------- Payroll officer ---------- */
+const DROP=['TAXID','SSO','ว/ด/ปเกิด','อายุงาน','สัญชาติ'];
+const loadX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.integrity='sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>no(Error('โหลดตัวอ่าน Excel ไม่สำเร็จ'));document.head.append(s)});
+const readX=async f=>{await loadX();let wb;try{wb=XLSX.read(await f.arrayBuffer())}catch(e){throw Error('เปิดไฟล์ไม่ได้ ถ้าไฟล์ตั้งรหัสผ่านไว้ ให้บันทึกแบบไม่มีรหัสก่อน')}
+ for(const n of wb.SheetNames){const ws=wb.Sheets[n];if(!ws['!ref'])continue;for(const k in ws){const c=ws[k];if(c.t==='n'&&/^0\d+$/.test(c.w||''))c.v=c.w,c.t='s';if(c.t==='e')c.v=c.w||'#ERROR',c.t='s'}
+  const v=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),nz=x=>String(x).replace(/\s+/g,'').toUpperCase(),h=v.findIndex(r=>r.some(x=>nz(x)==='รหัส')&&r.some(x=>nz(x)==='ชื่อพนักงาน'));if(h<0)continue;
+  const drop=v[h].map((x,i)=>DROP.includes(nz(x))?i:-1).filter(i=>i>=0);for(const r of v.slice(h+1))for(const i of drop)r[i]=''; // เลขบัตร วันเกิด ไม่ถูกส่งออกจากเครื่อง
+  const id=v[h].findIndex(x=>nz(x)==='รหัส');let end=v.length;while(end>h+1&&String(v[end-1][id]).trim()==='')end--;return v.slice(0,Math.min(v.length,end+30))}
+ throw Error('ไม่พบชีตที่มีหัวตาราง "รหัส" และ "ชื่อพนักงาน"')};
+const list=(t,l,c='')=>l.length?`<div class="box ${c}"><b>${t}</b><ul>${l.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+const impView=async()=>{const {companies}=await api('batches'),n=new Date();let vals=null,fn='';
+ view(tabs('imp')+`<div class="w wide list"><h1>นำเข้าเงินเดือน</h1><p>เลือกไฟล์ Excel เดิมที่ใช้ทำเงินเดือนได้เลย ระบบอ่านเฉพาะชีต PAYROLL</p>
+<label>ไฟล์ Excel<input type="file" id="file" accept=".xlsx,.xlsm,.xls"></label>${window.DEMO?'<button data-a="sample" style="text-decoration:underline">ใช้ไฟล์ตัวอย่างแทน</button>':''}
+<div class="g"><label>บริษัท<select id="co"><option value="">เลือกบริษัท</option>${companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label>งวด (เดือน)<input type="month" id="pe" value="${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}"></label><label>วันที่จ่าย<input type="date" id="pd"></label></div>
+<p class="err" id="err" role="alert"></p><div id="res"></div><button class="btn" data-a="check">ตรวจไฟล์</button></div>`,
+ {tab,sample:()=>{vals=DEMO.sample();fn='Slip202612_PYB.xlsx';guess();$('res').innerHTML='';$('err').textContent='เลือกไฟล์ตัวอย่างแล้ว'},
+  check:async()=>{$('err').textContent='';$('res').innerHTML='';if(!vals)throw Error('กรุณาเลือกไฟล์');const d={company:$('co').value,period:$('pe').value,payDate:$('pd').value,values:vals,fileName:fn};const r=await api('import',d);
+   $('res').innerHTML=`<div class="box"><b>${r.count} คน</b><div class="sum"><span>รวมเงินได้<b class="n">${fmt(r.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(r.deduct)}</b></span><span>สุทธิ<b class="n">${fmt(r.net)}</b></span></div></div>`+list('ต้องแก้ในไฟล์ก่อน',r.errors,'bad')+list('ควรตรวจ',r.warnings)+(r.errors.length?'':'<button class="btn" data-a="send">ส่งให้ HR Manager ตรวจ</button>');
+   acts.send=async()=>{const x=await api('import',{...d,commit:true});if(!x.batchId)throw Error('ยังส่งไม่ได้ กรุณาตรวจไฟล์อีกครั้ง');await batView()}}});
+ const last=()=>{const[y,m]=$('pe').value.split('-');if(m)$('pd').value=`${y}-${m}-${new Date(y,m,0).getDate()}`};
+ const guess=()=>{const m=fn.match(/(20\d\d)(0[1-9]|1[0-2])/);if(m)$('pe').value=m[1]+'-'+m[2];const c=companies.find(c=>new RegExp('(^|[^A-Z])'+c.id+'([^A-Z]|$)','i').test(fn));if(c)$('co').value=c.id;last()};
+ last();for(const i of['co','pe','pd','file'])$(i).addEventListener('change',()=>{$('res').innerHTML=''});$('pe').onchange=last;$('file').onchange=async e=>{const f=e.target.files[0];vals=null;if(!f)return;$('err').textContent='กำลังอ่านไฟล์';try{vals=await readX(f);fn=f.name;guess();$('err').textContent=''}catch(x){fail(x)}}};
+
+/* ---------- HR Manager ---------- */
+const batView=async()=>{const {batches,companies}=await api('batches');view(tabs('bat')+`<div class="w wide list"><h1>${me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะที่ส่งไป'}</h1><p>${batches.length?'':'ยังไม่มีรายการ'}</p>${batches.map(b=>`<button class="row" data-a="open" data-v="${esc(b.batchId)}"><span>${esc((companies.find(c=>c.id===b.company)||{name:b.company}).name)}<small>${per(b.period)} · ${b.count} คน</small></span><span style="text-align:right"><span class="n">${fmt(b.net)}</span><br><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></span></button>`).join('')}</div>`,{tab,open:revView})};
+const revView=async id=>{const b=await api('batch',{batchId:id}),bad=b.changed.length||b.count!==b.expected,can=me.role==='MANAGER'&&b.status==='WAIT';
+ const draw=()=>view(tabs('bat')+`<div class="w wide list"><button data-a="back">‹ ทุกรายการ</button><h1>${esc(b.company.name)}</h1><p>${per(b.period)} จ่าย ${day(b.payDate)} · <span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></p>
+<div class="box"><b>${b.count} คน</b><div class="sum"><span>รวมเงินได้<b class="n">${fmt(b.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(b.deduct)}</b></span><span>สุทธิ<b class="n">${fmt(b.net)}</b></span></div></div>
+${bad?list('ข้อมูลในชีตถูกแก้หลังนำเข้า',b.changed.length?b.changed.map(x=>'รหัส '+x):['จำนวนคนไม่ตรงกับตอนนำเข้า'],'bad'):''}${b.note?list('หมายเหตุ',[b.note]):''}${list('ควรตรวจ',b.warnings)}
+<div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>สุทธิ</th><th>เงินได้</th><th>เงินหัก</th><th></th></tr></thead><tbody>${b.slips.map((s,i)=>`<tr><td>${esc(s.empId)}</td><td>${esc(s.name)}</td><td class="n"><b>${fmt(s.net)}</b></td><td class="n">${fmt(s.income)}</td><td class="n">${fmt(s.deduct)}</td><td><button data-a="one" data-v="${i}">ดูสลิป</button></td></tr>`).join('')}</tbody></table></div>
+${can?`<label>เหตุผล (ใส่เมื่อส่งกลับแก้ไข)<input id="note"></label><p class="err" id="err" role="alert"></p><div class="two"><button class="btn ghost" data-a="no">ส่งกลับแก้ไข</button><button class="btn" data-a="yes" ${bad?'disabled':''}>อนุมัติและเผยแพร่</button></div>`:''}</div>`,
+ {tab,back:batView,one:i=>slipView(b.slips[i],draw),no:async()=>{await api('decide',{batchId:id,approve:false,note:$('note').value});await batView()},yes:async(_,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent=`ยืนยันเผยแพร่ ${b.count} คน`;return}await api('decide',{batchId:id,approve:true,seal:b.seal});await batView()}});draw()};
+const staView=async()=>{const l=await api('staff');view(tabs('sta')+`<div class="w wide list"><h1>การลงทะเบียน</h1><p>ลงทะเบียนแล้ว ${l.filter(x=>x.linked).length} จาก ${l.length} คน แจกรหัสเป็นรายคน ไม่ส่งรวมในกลุ่ม</p><p class="err" id="err" role="alert"></p><div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>รหัสลงทะเบียน</th><th>บริษัท</th><th></th></tr></thead><tbody>${l.map((e,i)=>`<tr><td>${esc(e.empId)}</td><td>${esc(e.name)}</td><td class="n">${e.linked?'ลงทะเบียนแล้ว':esc(e.code||'-')}</td><td>${esc(e.company)}</td><td><button data-a="re" data-v="${i}">ออกรหัสใหม่</button></td></tr>`).join('')}</tbody></table></div></div>`,
+ {tab,re:async(i,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='ยืนยัน';return}await api('reset',{company:l[i].company,empId:l[i].empId});await staView()}})};
+
+/* ---------- เริ่ม ---------- */
+window.startApp=async()=>{me=null;session='';head();
+ try{const t=location.hash.match(/^#p=([\w-]+)$/);if(t&&!window.DEMO){history.replaceState(null,'',location.pathname);const s=await api('print',{ticket:t[1]});head(s.company);document.title=`Slip_${s.period}_${s.empId}`;return fullView(s)}
+  if(!window.DEMO){await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn())return liff.login({redirectUri:location.href})}
+  (await api('state')).registered?pinView():regView()}catch(x){view('');fail(x)}};
+if(!window.DEMO)startApp();
+}</script></body></html>
