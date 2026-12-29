@@ -50,7 +50,7 @@ label{display:block;font-weight:500;margin-top:16px}label input,label select{mar
 <main id="app"><p class="w" style="padding-block:40px;text-align:center">กำลังโหลด</p></main>
 <!--LIFF--><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script><!--/LIFF-->
 <script>
-/* ===== แก้ 2 บรรทัดนี้เท่านั้น ===== */
+/* ===== ค่าของระบบจริง ไม่ต้องแก้ ===== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbzIi9JxO_NqhyN6_nYvGefir7xs_p9F8RVkeFSPI-BweCX9g9_1iyDe2EFzNopwsEkY/exec';
 var LIFF_ID = '2013257684-4NbWaMyB';
 /* ================================ */
@@ -89,10 +89,10 @@ const pinView=(msg='')=>{session='';let p='',busy=0;
   try{me=await api('pin',{pin:p});session=me.session;head(me.company);home()}catch(x){p='';dots();fail(x)}busy=0}};
 
 /* ---------- พนักงาน ---------- */
-const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||me.role==='MANAGER')t.push(['bat',me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะ']);if(me.role==='MANAGER')t.push(['sta','การลงทะเบียน']);
+const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||me.role==='MANAGER')t.push(['bat',me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะ']);if(me.role==='MANAGER')t.push(['sta','การลงทะเบียน']);if(me.role==='ADMIN')t.push(['act','ติดตามการทำงาน']);
  return t.length<2?'':`<div class="w wide tabs np">${t.map(x=>`<button data-a="tab" data-v="${x[0]}" class="${x[0]===on?'on':''}">${x[1]}</button>`).join('')}</div>`};
-const tab=v=>({home:mineView,imp:impView,bat:batView,sta:staView})[v]();
-const home=()=>tab(me.role==='PAYROLL'?'imp':me.role==='MANAGER'?'bat':'home').catch?.(fail);
+const tab=v=>({home:mineView,imp:impView,bat:batView,sta:staView,act:actView})[v]();
+const home=()=>tab(me.role==='PAYROLL'?'imp':me.role==='MANAGER'?'bat':me.role==='ADMIN'?'act':'home').catch?.(fail);
 const mineView=async()=>{const l=await api('list');view(tabs('home')+`<div class="w list"><h1>${esc(me.name)}</h1><p>${l.length?'เลือกงวดที่ต้องการดู ย้อนหลังได้ 12 เดือน':'ยังไม่มีสลิปที่เผยแพร่'}</p>${l.map(s=>`<button class="row" data-a="open" data-v="${esc(s.period)}"><span>${per(s.period)}<small>จ่าย ${day(s.payDate)}</small></span><span class="n">${fmt(s.net)}</span></button>`).join('')}</div>`,{tab,open:async p=>slipView(await api('slip',{period:p}),mineView,true)})};
 const li=l=>l.filter(x=>x[1]).map(x=>`<div class="li"><span>${esc(x[0])}${x[2]?`<small>${x[2]} ${esc(x[3])}</small>`:''}</span><span class="n">${fmt(x[1])}</span></div>`).join('');
 const slipView=(s,back,own)=>view(`<div class="net"><div class="w"><button data-a="back">‹ กลับ</button><p>เงินได้สุทธิ ${per(s.period)}</p><p class="big n">${fmt(s.net)}</p><div class="sum"><span>รวมเงินได้<b class="n">${fmt(s.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(s.deduct)}</b></span></div></div></div>
@@ -141,6 +141,12 @@ ${can?`<label>เหตุผล (ใส่เมื่อส่งกลับ�
  {tab,back:batView,one:i=>slipView(b.slips[i],draw),no:async()=>{await api('decide',{batchId:id,approve:false,note:$('note').value});await batView()},yes:async(_,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent=`ยืนยันเผยแพร่ ${b.count} คน`;return}await api('decide',{batchId:id,approve:true,seal:b.seal});await batView()}});draw()};
 const staView=async()=>{const l=await api('staff');view(tabs('sta')+`<div class="w wide list"><h1>การลงทะเบียน</h1><p>ลงทะเบียนแล้ว ${l.filter(x=>x.linked).length} จาก ${l.length} คน แจกรหัสเป็นรายคน ไม่ส่งรวมในกลุ่ม</p><p class="err" id="err" role="alert"></p><div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>รหัสลงทะเบียน</th><th>บริษัท</th><th></th></tr></thead><tbody>${l.map((e,i)=>`<tr><td>${esc(e.empId)}</td><td>${esc(e.name)}</td><td class="n">${e.linked?'ลงทะเบียนแล้ว':esc(e.code||'-')}</td><td>${esc(e.company)}</td><td><button data-a="re" data-v="${i}">ออกรหัสใหม่</button></td></tr>`).join('')}</tbody></table></div></div>`,
  {tab,re:async(i,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='ยืนยัน';return}await api('reset',{company:l[i].company,empId:l[i].empId});await staView()}})};
+
+/* ---------- ผู้ดูแลระบบ ---------- */
+const actView=async()=>{const r=await api('activity'),t=x=>x?day(x.slice(0,10))+' '+x.slice(11,16):'';
+ view(tabs('act')+`<div class="w wide list"><h1>ติดตามการทำงาน</h1><p>ดูได้อย่างเดียว ไม่แสดงยอดเงินเดือน</p>
+${r.batches.map(b=>`<div class="row"><span>${esc(b.company)}<small>${per(b.period)} · ${b.count} คน</small><small>ส่งโดย ${esc(b.by)} ${t(b.at)}</small>${b.by2?`<small>${b.status==='REJECTED'?'ส่งกลับ':'อนุมัติ'}โดย ${esc(b.by2)} ${t(b.at2)}</small>`:''}${b.note?`<small>หมายเหตุ: ${esc(b.note)}</small>`:''}</span><span class="st ${esc(b.status)}" style="flex:none">${ST[b.status]||esc(b.status)}</span></div>`).join('')||'<p class="st">ยังไม่มีรายการ</p>'}
+<h2 style="font-size:18px;margin-top:28px">ประวัติล่าสุด</h2>${r.log.map(l=>`<div class="row"><span>${esc(l.who)} ${esc(l.action)}<small>${esc(l.detail)}</small></span><span class="st" style="flex:none">${t(l.time)}</span></div>`).join('')}</div>`,{tab})};
 
 /* ---------- เริ่ม ---------- */
 window.startApp=async()=>{me=null;session='';head();
