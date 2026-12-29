@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>สลิปเงินเดือน</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10142b);--ink:light-dark(#171a35,#eef0fb);--mut:light-dark(#5b5f7d,#a9aeca);--line:light-dark(#dcdeea,#2d3357);--navy:#262a6b;--red:light-dark(#c4123f,#ff7d9a);--key:light-dark(#f1f2f8,#1d2344)}
@@ -43,6 +44,7 @@ label{display:block;font-weight:500;margin-top:16px}label input,label select{mar
 .tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);overflow-x:auto}.tabs button{flex:none;padding:0 2px;font-weight:500;color:var(--mut);border-bottom:3px solid transparent}.tabs .on{color:var(--ink);border-color:var(--red)}
 .st{font-size:14px;color:var(--mut)}.st.WAIT,.st.REJECTED{color:var(--red);font-weight:600}
 .tw{overflow-x:auto;margin-top:18px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:500}th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}td button{color:var(--red);font-weight:600;min-height:32px;padding:0}
+.sk{height:52px;border-radius:12px;background:var(--key);margin-top:12px;animation:sk 1s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .ghost{background:none;border:1.5px solid var(--mut);color:var(--ink)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}button:disabled{opacity:.5;cursor:default}
 @media print{@page{size:A4 landscape;margin:10mm}header,.np{display:none!important}.full{padding:0}.f{width:100%;font-size:12px}*{print-color-adjust:exact}}
 </style></head><body>
@@ -63,16 +65,21 @@ const M='มกราคม กุมภาพันธ์ มีนาคม �
 const per=p=>M[p.slice(5)-1]+' '+p.slice(0,4),day=d=>d.split('-').reverse().join('/');
 const ST={WAIT:'รอตรวจ',APPROVED:'อนุมัติแล้ว',REJECTED:'ส่งกลับแก้ไข'};
 const boss=()=>me.role==='MANAGER'||me.role==='ADMIN';
-let me=null,session='',acts={};
+let me=null,session='',acts={},C={},cur='',ready=Promise.resolve();
 const logo=id=>window.DEMO?DEMO.logos[id]||'':'logos/'+encodeURIComponent(id)+'.png';
 const head=c=>{$('top').innerHTML=(c?`<img alt="" src="${esc(logo(c.id))}">`:'')+`<div><b>${esc(c?c.name:'สลิปเงินเดือน')}</b><span>${c?'สลิปเงินเดือน':'E-Pay Slip'}</span></div>`;const i=$('top').querySelector('img');if(i)i.onerror=()=>i.remove()};
-const view=(html,a={})=>{app.innerHTML=html;acts=a;scrollTo(0,0)};
+const view=(html,a={})=>{app.innerHTML=html;acts=a;cur='';scrollTo(0,0)};
+const mem=(k,v)=>{try{return v===undefined?localStorage[k]:v?localStorage[k]=v:localStorage.removeItem(k)}catch(e){}};
+/* แสดงข้อมูลที่มีอยู่ทันที แล้วค่อยเช็กของใหม่เบื้องหลัง */
+const wait=on=>view(tabs(on)+'<div class="w wide list" aria-busy="true"><p class="st">กำลังโหลด</p><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>',{tab});
+const show=async(on,act,draw)=>{const c=C[act];if(c)draw(c.d);else wait(on);cur=on;if(c&&Date.now()-c.t<20000)return;
+ const d=await api(act),same=c&&JSON.stringify(c.d)===JSON.stringify(d);C[act]={d,t:Date.now()};if(cur===on&&!same){draw(d);cur=on}};
 app.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=acts[b.dataset.a];if(!f)return;b.disabled=true;try{await f(b.dataset.v,b)}catch(x){fail(x)}finally{b.disabled=false}});
 const fail=x=>{if(x.message==='PIN')return pinView('หมดเวลาใช้งาน กรุณาใส่ PIN อีกครั้ง');const m=x.message==='AUTH'?'การเข้าสู่ระบบ LINE หมดอายุ กรุณาปิดหน้านี้แล้วเปิดใหม่':x.message;let r=$('err');if(!r){r=document.createElement('p');r.id='err';r.className='err w';app.prepend(r);scrollTo(0,0)}r.textContent=m};
 async function api(action,data={}){
  const body={action,data:{...data,session}};
  if(window.DEMO)return DEMO.call(body);
- if(action!=='print')body.idToken=liff.getIDToken();
+ if(action!=='print'){await ready;body.idToken=liff.getIDToken()}
  let r;try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify(body)})).json()}catch(e){throw Error('เชื่อมต่อไม่ได้ กรุณาลองใหม่')}
  if(!r.ok){if(r.error==='AUTH'&&!liff.isInClient()&&!sessionStorage.relog){sessionStorage.relog=1;liff.logout();liff.login({redirectUri:location.href});return new Promise(()=>{})}throw Error(r.error)}
  try{sessionStorage.removeItem('relog')}catch(e){}
@@ -82,19 +89,19 @@ async function api(action,data={}){
 const regView=()=>{head();view(`<div class="w list"><h1>ลงทะเบียนครั้งแรก</h1><p>ใช้รหัสที่ HR ให้เป็นรายคน (คนละรหัสกับระบบลา)</p>
 <label>รหัสพนักงาน<input id="r1" autocomplete="off"></label><label>รหัสลงทะเบียน 8 หลัก<input id="r2" inputmode="numeric" autocomplete="off"></label>
 <label>ตั้ง PIN 6 หลัก<input id="r3" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label>ใส่ PIN อีกครั้ง<input id="r4" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
-<p class="err" id="err" role="alert"></p><button class="btn" data-a="go">ลงทะเบียน</button></div>`,{go:async()=>{if($('r3').value!==$('r4').value)throw Error('PIN สองช่องไม่ตรงกัน');await api('register',{empId:$('r1').value,code:$('r2').value,pin:$('r3').value});pinView('ลงทะเบียนแล้ว ใส่ PIN เพื่อเข้าใช้งาน')}})};
+<p class="err" id="err" role="alert"></p><button class="btn" data-a="go">ลงทะเบียน</button></div>`,{go:async()=>{if($('r3').value!==$('r4').value)throw Error('PIN สองช่องไม่ตรงกัน');await api('register',{empId:$('r1').value,code:$('r2').value,pin:$('r3').value});if(!window.DEMO)mem('payslipReg','1');pinView('ลงทะเบียนแล้ว ใส่ PIN เพื่อเข้าใช้งาน')}})};
 const pinView=(msg='')=>{session='';let p='',busy=0;
  view(`<div class="w pin"><h1>ใส่ PIN 6 หลัก</h1><div class="dots" id="dots" role="status"></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<span></span><button data-k="0">0</button><button class="t" data-k="x">ลบ</button></div><p class="err" id="err" role="alert">${esc(msg)}</p><p class="st">ลืม PIN ให้ติดต่อ HR เพื่อขอรหัสลงทะเบียนใหม่</p></div>`);
  const dots=()=>{$('dots').innerHTML=[0,1,2,3,4,5].map(k=>`<i class="${k<p.length?'on':''}"></i>`).join('');$('dots').setAttribute('aria-label',`ใส่แล้ว ${p.length} จาก 6 หลัก`)};dots();
  app.querySelector('.pad').onclick=async e=>{const b=e.target.closest('button');if(!b||busy)return;p=b.dataset.k==='x'?p.slice(0,-1):p+b.dataset.k;dots();if(p.length<6)return;busy=1;$('err').textContent='กำลังตรวจสอบ';
-  try{me=await api('pin',{pin:p});session=me.session;head(me.company);home()}catch(x){p='';dots();fail(x)}busy=0}};
+  try{me=await api('pin',{pin:p});session=me.session;C={};for(const k in me.boot)C[k]={d:me.boot[k],t:Date.now()};head(me.company);home()}catch(x){p='';dots();fail(x)}busy=0}};
 
 /* ---------- พนักงาน ---------- */
 const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||boss())t.push(['bat',boss()?'ตรวจและอนุมัติ':'สถานะ']);if(boss())t.push(['sta','การลงทะเบียน']);if(me.role==='ADMIN')t.push(['act','ติดตามการทำงาน']);
  return t.length<2?'':`<div class="w wide tabs np">${t.map(x=>`<button data-a="tab" data-v="${x[0]}" class="${x[0]===on?'on':''}">${x[1]}</button>`).join('')}</div>`};
 const tab=v=>({home:mineView,imp:impView,bat:batView,sta:staView,act:actView})[v]();
 const home=()=>tab(me.role==='PAYROLL'?'imp':boss()?'bat':'home').catch?.(fail);
-const mineView=async()=>{const l=await api('list');view(tabs('home')+`<div class="w list"><h1>${esc(me.name)}</h1><p>${l.length?'เลือกงวดที่ต้องการดู ย้อนหลังได้ 12 เดือน':'ยังไม่มีสลิปที่เผยแพร่'}</p>${l.map(s=>`<button class="row" data-a="open" data-v="${esc(s.period)}"><span>${per(s.period)}<small>จ่าย ${day(s.payDate)}</small></span><span class="n">${fmt(s.net)}</span></button>`).join('')}</div>`,{tab,open:async p=>slipView(await api('slip',{period:p}),mineView,true)})};
+const mineView=()=>show('home','list',l=>view(tabs('home')+`<div class="w list"><h1>${esc(me.name)}</h1><p>${l.length?'เลือกงวดที่ต้องการดู ย้อนหลังได้ 12 เดือน':'ยังไม่มีสลิปที่เผยแพร่'}</p>${l.map(s=>`<button class="row" data-a="open" data-v="${esc(s.period)}"><span>${per(s.period)}<small>จ่าย ${day(s.payDate)}</small></span><span class="n">${fmt(s.net)}</span></button>`).join('')}</div>`,{tab,open:p=>{slipView(l.find(s=>s.period===p),mineView,true);api('slip',{period:p}).catch(()=>{})}}));
 const li=l=>l.filter(x=>x[1]).map(x=>`<div class="li"><span>${esc(x[0])}${x[2]?`<small>${x[2]} ${esc(x[3])}</small>`:''}</span><span class="n">${fmt(x[1])}</span></div>`).join('');
 const slipView=(s,back,own)=>view(`<div class="net"><div class="w"><button data-a="back">‹ กลับ</button><p>เงินได้สุทธิ ${per(s.period)}</p><p class="big n">${fmt(s.net)}</p><div class="sum"><span>รวมเงินได้<b class="n">${fmt(s.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(s.deduct)}</b></span></div></div></div>
 <div class="w"><section class="sec"><h2>รายได้</h2>${li(s.inc)}<div class="li tot"><span>รวมเงินได้</span><span class="n">${fmt(s.income)}</span></div></section>
@@ -118,7 +125,7 @@ const readX=async f=>{await loadX();let wb;try{wb=XLSX.read(await f.arrayBuffer(
   const id=v[h].findIndex(x=>nz(x)==='รหัส');let end=v.length;while(end>h+1&&String(v[end-1][id]).trim()==='')end--;return v.slice(0,Math.min(v.length,end+30))}
  throw Error('ไม่พบชีตที่มีหัวตาราง "รหัส" และ "ชื่อพนักงาน"')};
 const list=(t,l,c='')=>l.length?`<div class="box ${c}"><b>${t}</b><ul>${l.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
-const impView=async()=>{const {companies}=await api('batches'),n=new Date();let vals=null,fn='';
+const impView=async()=>{if(!C.batches){wait('imp');cur='imp';const d=await api('batches');C.batches={d,t:Date.now()};if(cur!=='imp')return}const {companies}=C.batches.d,n=new Date();let vals=null,fn='';
  view(tabs('imp')+`<div class="w wide list"><h1>นำเข้าเงินเดือน</h1><p>เลือกไฟล์ Excel เดิมที่ใช้ทำเงินเดือนได้เลย ระบบอ่านเฉพาะชีต PAYROLL</p>
 <label>ไฟล์ Excel<input type="file" id="file" accept=".xlsx,.xlsm,.xls"></label>${window.DEMO?'<button data-a="sample" style="text-decoration:underline">ใช้ไฟล์ตัวอย่างแทน</button>':''}
 <div class="g"><label>บริษัท<select id="co"><option value="">เลือกบริษัท</option>${companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label>งวด (เดือน)<input type="month" id="pe" value="${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}"></label><label>วันที่จ่าย<input type="date" id="pd"></label></div>
@@ -126,33 +133,35 @@ const impView=async()=>{const {companies}=await api('batches'),n=new Date();let 
  {tab,sample:()=>{vals=DEMO.sample();fn='Slip202612_PYB.xlsx';guess();$('res').innerHTML='';$('err').textContent='เลือกไฟล์ตัวอย่างแล้ว'},
   check:async()=>{$('err').textContent='';$('res').innerHTML='';if(!vals)throw Error('กรุณาเลือกไฟล์');const d={company:$('co').value,period:$('pe').value,payDate:$('pd').value,values:vals,fileName:fn};const r=await api('import',d);
    $('res').innerHTML=`<div class="box"><b>${r.count} คน</b><div class="sum"><span>รวมเงินได้<b class="n">${fmt(r.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(r.deduct)}</b></span><span>สุทธิ<b class="n">${fmt(r.net)}</b></span></div></div>`+list('ต้องแก้ในไฟล์ก่อน',r.errors,'bad')+list('ควรตรวจ',r.warnings)+(r.errors.length?'':'<button class="btn" data-a="send">ส่งให้ HR Manager ตรวจ</button>');
-   acts.send=async()=>{const x=await api('import',{...d,commit:true});if(!x.batchId)throw Error('ยังส่งไม่ได้ กรุณาตรวจไฟล์อีกครั้ง');await batView()}}});
+   acts.send=async()=>{const x=await api('import',{...d,commit:true});if(!x.batchId)throw Error('ยังส่งไม่ได้ กรุณาตรวจไฟล์อีกครั้ง');C={};await batView()}}});
  const last=()=>{const[y,m]=$('pe').value.split('-');if(m)$('pd').value=`${y}-${m}-${new Date(y,m,0).getDate()}`};
  const guess=()=>{const m=fn.match(/(20\d\d)(0[1-9]|1[0-2])/);if(m)$('pe').value=m[1]+'-'+m[2];const c=companies.find(c=>new RegExp('(^|[^A-Z])'+c.id+'([^A-Z]|$)','i').test(fn));if(c)$('co').value=c.id;last()};
  last();for(const i of['co','pe','pd','file'])$(i).addEventListener('change',()=>{$('res').innerHTML=''});$('pe').onchange=last;$('file').onchange=async e=>{const f=e.target.files[0];vals=null;if(!f)return;$('err').textContent='กำลังอ่านไฟล์';try{vals=await readX(f);fn=f.name;guess();$('err').textContent=''}catch(x){fail(x)}}};
 
 /* ---------- HR Manager ---------- */
-const batView=async()=>{const {batches,companies}=await api('batches');view(tabs('bat')+`<div class="w wide list"><h1>${boss()?'ตรวจและอนุมัติ':'สถานะที่ส่งไป'}</h1><p>${batches.length?'':'ยังไม่มีรายการ'}</p>${batches.map(b=>`<button class="row" data-a="open" data-v="${esc(b.batchId)}"><span>${esc((companies.find(c=>c.id===b.company)||{name:b.company}).name)}<small>${per(b.period)} · ${b.count} คน</small></span><span style="text-align:right"><span class="n">${fmt(b.net)}</span><br><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></span></button>`).join('')}</div>`,{tab,open:revView})};
-const revView=async id=>{const b=await api('batch',{batchId:id}),bad=b.changed.length||b.count!==b.expected,can=boss()&&b.status==='WAIT';
+const batView=()=>show('bat','batches',({batches,companies})=>view(tabs('bat')+`<div class="w wide list"><h1>${boss()?'ตรวจและอนุมัติ':'สถานะที่ส่งไป'}</h1><p>${batches.length?'':'ยังไม่มีรายการ'}</p>${batches.map(b=>`<button class="row" data-a="open" data-v="${esc(b.batchId)}"><span>${esc((companies.find(c=>c.id===b.company)||{name:b.company}).name)}<small>${per(b.period)} · ${b.count} คน</small></span><span style="text-align:right"><span class="n">${fmt(b.net)}</span><br><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></span></button>`).join('')}</div>`,{tab,open:revView}));
+const revView=async id=>{wait('bat');cur='rev'+id;const b=await api('batch',{batchId:id});if(cur!=='rev'+id)return;const bad=b.changed.length||b.count!==b.expected,can=boss()&&b.status==='WAIT';
  const draw=()=>view(tabs('bat')+`<div class="w wide list"><button data-a="back">‹ ทุกรายการ</button><h1>${esc(b.company.name)}</h1><p>${per(b.period)} จ่าย ${day(b.payDate)} · <span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></p>
 <div class="box"><b>${b.count} คน</b><div class="sum"><span>รวมเงินได้<b class="n">${fmt(b.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(b.deduct)}</b></span><span>สุทธิ<b class="n">${fmt(b.net)}</b></span></div></div>
 ${bad?list('ข้อมูลในชีตถูกแก้หลังนำเข้า',b.changed.length?b.changed.map(x=>'รหัส '+x):['จำนวนคนไม่ตรงกับตอนนำเข้า'],'bad'):''}${b.note?list('หมายเหตุ',[b.note]):''}${list('ควรตรวจ',b.warnings)}
 <div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>สุทธิ</th><th>เงินได้</th><th>เงินหัก</th><th></th></tr></thead><tbody>${b.slips.map((s,i)=>`<tr><td>${esc(s.empId)}</td><td>${esc(s.name)}</td><td class="n"><b>${fmt(s.net)}</b></td><td class="n">${fmt(s.income)}</td><td class="n">${fmt(s.deduct)}</td><td><button data-a="one" data-v="${i}">ดูสลิป</button></td></tr>`).join('')}</tbody></table></div>
 ${can?`<label>เหตุผล (ใส่เมื่อส่งกลับแก้ไข)<input id="note"></label><p class="err" id="err" role="alert"></p><div class="two"><button class="btn ghost" data-a="no">ส่งกลับแก้ไข</button><button class="btn" data-a="yes" ${bad?'disabled':''}>อนุมัติและเผยแพร่</button></div>`:''}</div>`,
- {tab,back:batView,one:i=>slipView(b.slips[i],draw),no:async()=>{await api('decide',{batchId:id,approve:false,note:$('note').value});await batView()},yes:async(_,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent=`ยืนยันเผยแพร่ ${b.count} คน`;return}await api('decide',{batchId:id,approve:true,seal:b.seal});await batView()}});draw()};
-const staView=async()=>{const l=await api('staff');view(tabs('sta')+`<div class="w wide list"><h1>การลงทะเบียน</h1><p>ลงทะเบียนแล้ว ${l.filter(x=>x.linked).length} จาก ${l.length} คน แจกรหัสเป็นรายคน ไม่ส่งรวมในกลุ่ม</p><p class="err" id="err" role="alert"></p><div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>รหัสลงทะเบียน</th><th>บริษัท</th><th></th></tr></thead><tbody>${l.map((e,i)=>`<tr><td>${esc(e.empId)}</td><td>${esc(e.name)}</td><td class="n">${e.linked?'ลงทะเบียนแล้ว':esc(e.code||'-')}</td><td>${esc(e.company)}</td><td><button data-a="re" data-v="${i}">ออกรหัสใหม่</button></td></tr>`).join('')}</tbody></table></div></div>`,
- {tab,re:async(i,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='ยืนยัน';return}await api('reset',{company:l[i].company,empId:l[i].empId});await staView()}})};
+ {tab,back:batView,one:i=>slipView(b.slips[i],draw),no:async()=>{await api('decide',{batchId:id,approve:false,note:$('note').value});C={};await batView()},yes:async(_,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent=`ยืนยันเผยแพร่ ${b.count} คน`;return}await api('decide',{batchId:id,approve:true,seal:b.seal});C={};await batView()}});draw()};
+const staView=()=>show('sta','staff',l=>view(tabs('sta')+`<div class="w wide list"><h1>การลงทะเบียน</h1><p>ลงทะเบียนแล้ว ${l.filter(x=>x.linked).length} จาก ${l.length} คน แจกรหัสเป็นรายคน ไม่ส่งรวมในกลุ่ม</p><p class="err" id="err" role="alert"></p><div class="tw" tabindex="0"><table><thead><tr><th>รหัส</th><th>ชื่อ</th><th>รหัสลงทะเบียน</th><th>บริษัท</th><th></th></tr></thead><tbody>${l.map((e,i)=>`<tr><td>${esc(e.empId)}</td><td>${esc(e.name)}</td><td class="n">${e.linked?'ลงทะเบียนแล้ว':esc(e.code||'-')}</td><td>${esc(e.company)}</td><td><button data-a="re" data-v="${i}">ออกรหัสใหม่</button></td></tr>`).join('')}</tbody></table></div></div>`,
+ {tab,re:async(i,el)=>{if(!el.dataset.sure){el.dataset.sure=1;el.textContent='ยืนยัน';return}await api('reset',{company:l[i].company,empId:l[i].empId});delete C.staff;delete C.activity;await staView()}}));
 
 /* ---------- ผู้ดูแลระบบ ---------- */
-const actView=async()=>{const r=await api('activity'),t=x=>x?day(x.slice(0,10))+' '+x.slice(11,16):'';
+const actView=()=>show('act','activity',r=>{const t=x=>x?day(x.slice(0,10))+' '+x.slice(11,16):'';
  view(tabs('act')+`<div class="w wide list"><h1>ติดตามการทำงาน</h1><p>ใครส่ง ใครอนุมัติ และเมื่อไร</p>
 ${r.batches.map(b=>`<div class="row"><span>${esc(b.company)}<small>${per(b.period)} · ${b.count} คน</small><small>ส่งโดย ${esc(b.by)} ${t(b.at)}</small>${b.by2?`<small>${b.status==='REJECTED'?'ส่งกลับ':'อนุมัติ'}โดย ${esc(b.by2)} ${t(b.at2)}</small>`:''}${b.note?`<small>หมายเหตุ: ${esc(b.note)}</small>`:''}</span><span class="st ${esc(b.status)}" style="flex:none">${ST[b.status]||esc(b.status)}</span></div>`).join('')||'<p class="st">ยังไม่มีรายการ</p>'}
-<h2 style="font-size:18px;margin-top:28px">ประวัติล่าสุด</h2>${r.log.map(l=>`<div class="row"><span>${esc(l.who)} ${esc(l.action)}<small>${esc(l.detail)}</small></span><span class="st" style="flex:none">${t(l.time)}</span></div>`).join('')}</div>`,{tab})};
+<h2 style="font-size:18px;margin-top:28px">ประวัติล่าสุด</h2>${r.log.map(l=>`<div class="row"><span>${esc(l.who)} ${esc(l.action)}<small>${esc(l.detail)}</small></span><span class="st" style="flex:none">${t(l.time)}</span></div>`).join('')}</div>`,{tab})});
 
 /* ---------- เริ่ม ---------- */
-window.startApp=async()=>{me=null;session='';head();
+window.startApp=async()=>{me=null;session='';C={};head();
  try{const t=location.hash.match(/^#p=([\w-]+)$/);if(t&&!window.DEMO){history.replaceState(null,'',location.pathname);const s=await api('print',{ticket:t[1]});head(s.company);document.title=`Slip_${s.period}_${s.empId}`;return fullView(s)}
-  if(!window.DEMO){await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn())return liff.login({redirectUri:location.href})}
-  (await api('state')).registered?pinView():regView()}catch(x){view('');fail(x)}};
+  if(window.DEMO)return (await api('state')).registered?pinView():regView();
+  const known=mem('payslipReg');if(known)pinView(); // เคยลงทะเบียนแล้ว ขึ้นหน้า PIN ทันทีระหว่างต่อกับ LINE
+  ready=liff.init({liffId:LIFF_ID}).then(()=>liff.isLoggedIn()||(liff.login({redirectUri:location.href}),new Promise(()=>{})));
+  const s=await api('state');mem('payslipReg',s.registered?'1':'');if(!s.registered)regView();else if(!known)pinView()}catch(x){view('');fail(x)}};
 if(!window.DEMO)startApp();
 }</script></body></html>
