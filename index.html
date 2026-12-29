@@ -62,6 +62,7 @@ const fmt=v=>v?Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximum
 const M='มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม'.split(' ');
 const per=p=>M[p.slice(5)-1]+' '+p.slice(0,4),day=d=>d.split('-').reverse().join('/');
 const ST={WAIT:'รอตรวจ',APPROVED:'อนุมัติแล้ว',REJECTED:'ส่งกลับแก้ไข'};
+const boss=()=>me.role==='MANAGER'||me.role==='ADMIN';
 let me=null,session='',acts={};
 const logo=id=>window.DEMO?DEMO.logos[id]||'':'logos/'+encodeURIComponent(id)+'.png';
 const head=c=>{$('top').innerHTML=(c?`<img alt="" src="${esc(logo(c.id))}">`:'')+`<div><b>${esc(c?c.name:'สลิปเงินเดือน')}</b><span>${c?'สลิปเงินเดือน':'E-Pay Slip'}</span></div>`;const i=$('top').querySelector('img');if(i)i.onerror=()=>i.remove()};
@@ -89,10 +90,10 @@ const pinView=(msg='')=>{session='';let p='',busy=0;
   try{me=await api('pin',{pin:p});session=me.session;head(me.company);home()}catch(x){p='';dots();fail(x)}busy=0}};
 
 /* ---------- พนักงาน ---------- */
-const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||me.role==='MANAGER')t.push(['bat',me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะ']);if(me.role==='MANAGER')t.push(['sta','การลงทะเบียน']);if(me.role==='ADMIN')t.push(['act','ติดตามการทำงาน']);
+const tabs=on=>{const t=[['home','สลิปของฉัน']];if(me.role==='PAYROLL')t.push(['imp','นำเข้าเงินเดือน']);if(me.role==='PAYROLL'||boss())t.push(['bat',boss()?'ตรวจและอนุมัติ':'สถานะ']);if(boss())t.push(['sta','การลงทะเบียน']);if(me.role==='ADMIN')t.push(['act','ติดตามการทำงาน']);
  return t.length<2?'':`<div class="w wide tabs np">${t.map(x=>`<button data-a="tab" data-v="${x[0]}" class="${x[0]===on?'on':''}">${x[1]}</button>`).join('')}</div>`};
 const tab=v=>({home:mineView,imp:impView,bat:batView,sta:staView,act:actView})[v]();
-const home=()=>tab(me.role==='PAYROLL'?'imp':me.role==='MANAGER'?'bat':me.role==='ADMIN'?'act':'home').catch?.(fail);
+const home=()=>tab(me.role==='PAYROLL'?'imp':boss()?'bat':'home').catch?.(fail);
 const mineView=async()=>{const l=await api('list');view(tabs('home')+`<div class="w list"><h1>${esc(me.name)}</h1><p>${l.length?'เลือกงวดที่ต้องการดู ย้อนหลังได้ 12 เดือน':'ยังไม่มีสลิปที่เผยแพร่'}</p>${l.map(s=>`<button class="row" data-a="open" data-v="${esc(s.period)}"><span>${per(s.period)}<small>จ่าย ${day(s.payDate)}</small></span><span class="n">${fmt(s.net)}</span></button>`).join('')}</div>`,{tab,open:async p=>slipView(await api('slip',{period:p}),mineView,true)})};
 const li=l=>l.filter(x=>x[1]).map(x=>`<div class="li"><span>${esc(x[0])}${x[2]?`<small>${x[2]} ${esc(x[3])}</small>`:''}</span><span class="n">${fmt(x[1])}</span></div>`).join('');
 const slipView=(s,back,own)=>view(`<div class="net"><div class="w"><button data-a="back">‹ กลับ</button><p>เงินได้สุทธิ ${per(s.period)}</p><p class="big n">${fmt(s.net)}</p><div class="sum"><span>รวมเงินได้<b class="n">${fmt(s.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(s.deduct)}</b></span></div></div></div>
@@ -131,8 +132,8 @@ const impView=async()=>{const {companies}=await api('batches'),n=new Date();let 
  last();for(const i of['co','pe','pd','file'])$(i).addEventListener('change',()=>{$('res').innerHTML=''});$('pe').onchange=last;$('file').onchange=async e=>{const f=e.target.files[0];vals=null;if(!f)return;$('err').textContent='กำลังอ่านไฟล์';try{vals=await readX(f);fn=f.name;guess();$('err').textContent=''}catch(x){fail(x)}}};
 
 /* ---------- HR Manager ---------- */
-const batView=async()=>{const {batches,companies}=await api('batches');view(tabs('bat')+`<div class="w wide list"><h1>${me.role==='MANAGER'?'ตรวจและอนุมัติ':'สถานะที่ส่งไป'}</h1><p>${batches.length?'':'ยังไม่มีรายการ'}</p>${batches.map(b=>`<button class="row" data-a="open" data-v="${esc(b.batchId)}"><span>${esc((companies.find(c=>c.id===b.company)||{name:b.company}).name)}<small>${per(b.period)} · ${b.count} คน</small></span><span style="text-align:right"><span class="n">${fmt(b.net)}</span><br><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></span></button>`).join('')}</div>`,{tab,open:revView})};
-const revView=async id=>{const b=await api('batch',{batchId:id}),bad=b.changed.length||b.count!==b.expected,can=me.role==='MANAGER'&&b.status==='WAIT';
+const batView=async()=>{const {batches,companies}=await api('batches');view(tabs('bat')+`<div class="w wide list"><h1>${boss()?'ตรวจและอนุมัติ':'สถานะที่ส่งไป'}</h1><p>${batches.length?'':'ยังไม่มีรายการ'}</p>${batches.map(b=>`<button class="row" data-a="open" data-v="${esc(b.batchId)}"><span>${esc((companies.find(c=>c.id===b.company)||{name:b.company}).name)}<small>${per(b.period)} · ${b.count} คน</small></span><span style="text-align:right"><span class="n">${fmt(b.net)}</span><br><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></span></button>`).join('')}</div>`,{tab,open:revView})};
+const revView=async id=>{const b=await api('batch',{batchId:id}),bad=b.changed.length||b.count!==b.expected,can=boss()&&b.status==='WAIT';
  const draw=()=>view(tabs('bat')+`<div class="w wide list"><button data-a="back">‹ ทุกรายการ</button><h1>${esc(b.company.name)}</h1><p>${per(b.period)} จ่าย ${day(b.payDate)} · <span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></p>
 <div class="box"><b>${b.count} คน</b><div class="sum"><span>รวมเงินได้<b class="n">${fmt(b.income)}</b></span><span>รวมเงินหัก<b class="n">${fmt(b.deduct)}</b></span><span>สุทธิ<b class="n">${fmt(b.net)}</b></span></div></div>
 ${bad?list('ข้อมูลในชีตถูกแก้หลังนำเข้า',b.changed.length?b.changed.map(x=>'รหัส '+x):['จำนวนคนไม่ตรงกับตอนนำเข้า'],'bad'):''}${b.note?list('หมายเหตุ',[b.note]):''}${list('ควรตรวจ',b.warnings)}
@@ -144,7 +145,7 @@ const staView=async()=>{const l=await api('staff');view(tabs('sta')+`<div class=
 
 /* ---------- ผู้ดูแลระบบ ---------- */
 const actView=async()=>{const r=await api('activity'),t=x=>x?day(x.slice(0,10))+' '+x.slice(11,16):'';
- view(tabs('act')+`<div class="w wide list"><h1>ติดตามการทำงาน</h1><p>ดูได้อย่างเดียว ไม่แสดงยอดเงินเดือน</p>
+ view(tabs('act')+`<div class="w wide list"><h1>ติดตามการทำงาน</h1><p>ใครส่ง ใครอนุมัติ และเมื่อไร</p>
 ${r.batches.map(b=>`<div class="row"><span>${esc(b.company)}<small>${per(b.period)} · ${b.count} คน</small><small>ส่งโดย ${esc(b.by)} ${t(b.at)}</small>${b.by2?`<small>${b.status==='REJECTED'?'ส่งกลับ':'อนุมัติ'}โดย ${esc(b.by2)} ${t(b.at2)}</small>`:''}${b.note?`<small>หมายเหตุ: ${esc(b.note)}</small>`:''}</span><span class="st ${esc(b.status)}" style="flex:none">${ST[b.status]||esc(b.status)}</span></div>`).join('')||'<p class="st">ยังไม่มีรายการ</p>'}
 <h2 style="font-size:18px;margin-top:28px">ประวัติล่าสุด</h2>${r.log.map(l=>`<div class="row"><span>${esc(l.who)} ${esc(l.action)}<small>${esc(l.detail)}</small></span><span class="st" style="flex:none">${t(l.time)}</span></div>`).join('')}</div>`,{tab})};
 
